@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Logistics Quote Assistant</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Shipping Operations</p>
+        <h1>Logistics Quote Assistant</h1>
+      </div>
+      <span class="status"><span class="status-dot"></span>Draft quote</span>
+    </header>
+
+    <main>
+      <section class="shipment-summary" aria-labelledby="summary-heading">
+        <div class="summary-heading">
+          <div>
+            <p class="section-label">Live shipment details</p>
+            <h2 id="summary-heading">Shipment Summary</h2>
+          </div>
+          <span class="shipment-badge" id="shipment-type">Parcel</span>
+        </div>
+        <div class="summary-grid">
+          <div class="summary-metric">
+            <span class="summary-label">Box Configurations</span>
+            <strong id="box-type-count">—</strong>
+            <small>Distinct entry rows</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Total Packages</span>
+            <strong id="package-count">—</strong>
+            <small>Quantity expanded</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Shipment Weight</span>
+            <strong id="total-weight">—</strong>
+            <small>lb</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Cubic Volume</span>
+            <strong id="total-volume">—</strong>
+            <small>in³</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Largest Box</span>
+            <strong id="largest-box">—</strong>
+            <small>Length × width × height</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Estimated Shipment Type</span>
+            <strong id="summary-shipment-type">Parcel</strong>
+            <small>Freight / Pallet coming later</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Cheapest Carrier</span>
+            <strong id="summary-cheapest-carrier">—</strong>
+            <small>Available after comparison</small>
+          </div>
+          <div class="summary-metric">
+            <span class="summary-label">Estimated Savings</span>
+            <strong id="summary-savings">—</strong>
+            <small>Versus highest estimate</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="workspace-heading">
+        <div class="panel-heading">
+          <div>
+            <p class="section-label">Quote workspace</p>
+            <h2 id="workspace-heading">Shipment boxes</h2>
+          </div>
+          <button class="button button-primary" id="add-box" type="button">
+            <span aria-hidden="true">+</span> Add box
+          </button>
+        </div>
+
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="box-number-heading" scope="col">Box</th>
+                <th class="catalog-heading" scope="col">Approved Box</th>
+                <th scope="col">Length <span class="unit">in</span></th>
+                <th scope="col">Width <span class="unit">in</span></th>
+                <th scope="col">Height <span class="unit">in</span></th>
+                <th scope="col">Weight <span class="unit">lb</span></th>
+                <th scope="col">Quantity</th>
+                <th class="action-heading" scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="box-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="validation-summary" id="validation-summary" role="alert" hidden>
+          Check the highlighted fields before continuing.
+        </div>
+
+        <div class="panel-actions">
+          <p id="entry-status" aria-live="polite">1 box type ready for entry</p>
+          <div class="compare-group">
+            <span class="coming-next" id="compare-help">Complete all box fields to compare</span>
+            <button class="button button-primary" id="compare-rates" type="button" disabled>
+              Compare rates
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="results-panel" id="rate-results" aria-labelledby="results-heading" hidden>
+        <div class="panel-heading">
+          <div>
+            <p class="section-label">Mock parcel rates</p>
+            <h2 id="results-heading">Carrier Comparison</h2>
+          </div>
+          <span class="mock-label">Estimates only</span>
+        </div>
+
+        <div class="rate-grid" id="rate-grid"></div>
+
+        <div class="comparison-totals">
+          <div>
+            <span>Cheapest Total</span>
+            <strong id="cheapest-total">$0.00</strong>
+          </div>
+          <div>
+            <span>Most Expensive Total</span>
+            <strong id="highest-total">$0.00</strong>
+          </div>
+          <div class="savings-total">
+            <span>Total Savings</span>
+            <strong id="total-savings">$0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <p class="keyboard-tip">
+        Tip: use <kbd>Tab</kbd> to move forward. <kbd>Enter</kbd> advances fields and adds a row after Quantity.
+      </p>
+    </main>
+
+    <template id="box-row-template">
+      <tr class="box-row">
+        <th class="box-number" scope="row"></th>
+        <td class="catalog-cell">
+          <label class="sr-only" data-label="catalog"></label>
+          <select class="box-catalog" aria-label="Approved box">
+            <option value="">Custom dimensions</option>
+          </select>
+        </td>
+        <td>
+          <label class="sr-only" data-label="length"></label>
+          <input name="length" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="0.0" required>
+          <span class="field-error"></span>
+        </td>
+        <td>
+          <label class="sr-only" data-label="width"></label>
+          <input name="width" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="0.0" required>
+          <span class="field-error"></span>
+        </td>
+        <td>
+          <label class="sr-only" data-label="height"></label>
+          <input name="height" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="0.0" required>
+          <span class="field-error"></span>
+        </td>
+        <td>
+          <label class="sr-only" data-label="weight"></label>
+          <input name="weight" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="0.0" required>
+          <span class="field-error"></span>
+        </td>
+        <td>
+          <label class="sr-only" data-label="quantity"></label>
+          <input name="quantity" type="number" inputmode="numeric" min="1" step="1" value="1" required>
+          <span class="field-error"></span>
+        </td>
+        <td class="row-action">
+          <button class="remove-button" type="button" aria-label="Remove box">
+            Remove
+          </button>
+        </td>
+      </tr>
+    </template>
+
+    <footer>Logistics Quote Assistant &middot; MVP</footer>
+  </body>
+</html>
